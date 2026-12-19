@@ -138,7 +138,7 @@ async function upload(files){const out=[];
  }catch(x){out.push('❌ '+f.name+': '+(x.message||'ফাইল পড়া যায়নি'))}}
  msg=out.join(' | ');render()}
 // ===== Firebase (ক্লাউড সিংক) =====
-const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121C0510XQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
+const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121CO51OXQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
