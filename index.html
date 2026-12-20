@@ -73,12 +73,14 @@ function render(){
  if(!lic){A.innerHTML='<div class="card">⏳ যাচাই হচ্ছে…</div>';return}
  if(!lic.ok){licView();return}
  if(!ready){A.innerHTML='<div class="card">⏳ ডাটা লোড হচ্ছে… <small>'+esc(err)+'</small></div>';return}
+ const need={rcv:'rcv',exp:'exp',sr:'sr',chat:'chat'}[route];if(need&&!can(need)){A.innerHTML='<a class="back" href="#home">← হোম</a><div class="card">🔒 এই অংশ দেখার অনুমতি এখনো দেওয়া হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</div>';return}
+ if((route==='chats'||route==='users'||route.startsWith('chat-'))&&!isAdmin()){location.hash='home';return}
  if(route==='home'){
   A.innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · স্টক রিপোর্ট · v${ABOUT.ver}</small><select id="mon">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select><small>${esc(M[cur]?.title||'')}</small></div>`
   +T.map((t,i)=>`<a class="tile" href="#t${i}"><span class="i">${t[1]}</span><span><b>${t[0]}</b><small>${t[2]} · ${bn(rowsOf(t[0]).length)}টি মাল</small></span></a>`).join('')
-  +`<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a><a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a><a class="tile" href="#sr"><span class="i">⚠️</span><span><b>Short / Reject Qty</b><small>স্টক থেকে নিজে হিসাব হয়</small></span></a><a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
-  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small><button id="out">লগআউট</button></div>`}
- else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='sr'){srview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
+  +`${can('rcv')?'<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a>':''}${can('exp')?'<a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a>':''}${can('sr')?'<a class="tile" href="#sr"><span class="i">⚠️</span><span><b>Short / Reject / Excess</b><small>স্টক থেকে নিজে হিসাব হয়</small></span></a>':''}${can('chat')?`<a class="tile" href="#${isAdmin()?'chats':'chat'}"><span class="i">💬</span><span><b>${isAdmin()?'চ্যাট (সব ব্যবহারকারী)':'অ্যাডমিনের সাথে চ্যাট'}</b><small>${unreadAll()?'🔴 '+bn(unreadAll())+'টি নতুন মেসেজ':'মেসেজ পাঠান ও দেখুন'}</small></span></a>`:''}<a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
+  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><a class="tile" href="#users"><span class="i">👥</span><span><b>ব্যবহারকারী</b><small>🟢 ${bn(onl())}জন অনলাইন · কে কী দেখবে ঠিক করুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small><button id="out">লগআউট</button></div>`}
+ else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='sr'){srview()}else if(route==='chat'){cview(user.uid)}else if(route==='chats'){clist()}else if(route.startsWith('chat-')){cview(route.slice(5))}else if(route==='users'){uview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
   A.innerHTML=`<a class="back" href="#home">← হোম</a><div class="row"><button data-y="-1" style="width:20%">◀</button><h2 style="align-self:center">${bn(yr)}</h2><button data-y="1" style="width:20%">▶</button></div><p></p><div class="grid">`
   +MN.map((x,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),d=M[m];return `<button class="tile ${d?'':'dim'} ${m===cur?'sel':''}" ${d?`data-m="${m}"`:'disabled'}><b>${x}</b><small>${d?bn(d.rows.length)+'টি মাল':'রিপোর্ট নেই'}</small></button>`}).join('')+'</div>'}
  else{
@@ -91,9 +93,9 @@ function list(){
  document.getElementById('count').textContent=bn(f.length)+'টি মাল (A → Z)';
  document.getElementById('list').innerHTML=f.slice(0,max).map(r=>{const p=(P[cur]||{})[r[1]]||{},o=open===r[1],d=p.ph!==undefined&&p.ph!==''?num(p.ph)-r[15]:null;
   return `<div class="card" data-c="${esc(r[1])}"><div class="row"><span><b>${esc(r[2])}</b><br><small>${esc(r[1])} · ${esc(r[0])}${fb(r[1],'loc')?' · 📍'+esc(fb(r[1],'loc')):''}</small></span><b class="q">${n(r[15])} ${esc(r[3])}</b></div>`
-  +(!o&&d!==null?`<small>Physical ${n(p.ph)} · Difference ${d>0?'+':''}${n(d)}</small>`:'')
+  +(can('ph')&&!o&&d!==null?`<small>Physical ${n(p.ph)} · Difference ${d>0?'+':''}${n(d)}</small>`:'')
   +(o?'<hr>'+L.map((c,k)=>`<div class="row"><small>${c}</small><span>${n(r[k+4])}</span></div>`).join('')
-  +`<hr><small>Physical</small><input data-k="ph" inputmode="decimal" value="${esc(p.ph??'')}"><div class="row"><small>Difference (Physical − Closing)</small><b id="df">${d===null?'-':(d>0?'+':'')+n(d)}</b></div>`
+  +`<hr>${can('ph')?`<small>Physical</small><input data-k="ph" inputmode="decimal" value="${esc(p.ph??'')}"><div class="row"><small>Difference (Physical − Closing)</small><b id="df">${d===null?'-':(d>0?'+':'')+n(d)}</b></div>`:''}`
   +`<small>Before Exp</small><input data-k="be" value="${esc(ed(fb(r[1],'be')))}"><small>Present Exp</small><input data-k="pe" value="${esc(ed(fb(r[1],'pe')))}"><small>লোকেশন</small><input data-k="loc" placeholder="র‍্যাক/শেলফ" value="${esc(fb(r[1],'loc'))}">`:'')+'</div>'}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='q'){q=t.value;max=50;route==='rcv'?rlist():route==='exp'?elist():route==='sr'?srlist():list()}
@@ -106,13 +108,18 @@ document.addEventListener('click',e=>{const b=e.target;
  else if(b.id==='act')doAct();
  else if(b.id==='gen')genKey().catch(x=>{err=x.message;render()});
  else if(b.dataset.kd){if(b.textContent==='✕'){b.textContent='মুছবেন?';return}db.collection('keys').doc(b.dataset.kd).delete().catch(x=>{err=x.message})}
+ else if(b.id==='forgot')doForgot();
+ else if(b.id==='csend')sendMsg();
+ else if(b.dataset.pf){const[u,f,v]=b.dataset.pf.split('|');db.collection('perms').doc(u).set({[f]:v==='1'},{merge:true}).catch(x=>{err=x.message;render()})}
+ else if(b.dataset.chat){location.hash='chat-'+b.dataset.chat}
+ else if(b.closest('[data-cth]')){location.hash='chat-'+b.closest('[data-cth]').dataset.cth}
  else if(b.id==='rm1'||b.id==='rm2'){rmode=b.id==='rm1'?'grn':'item';open='';render()}
  else if(b.closest('[data-st]')){st=b.closest('[data-st]').dataset.st;max=50;srview()}
  else if(b.id==='xdl')xdl();
  else if(b.id==='xcp')xcp(b);
  else if(b.dataset.kr){if(b.dataset.rv==='1'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}db.collection('keys').doc(b.dataset.kr).update({revoked:b.dataset.rv==='1'}).catch(x=>{err=x.message;render()})}
  else if(b.dataset.dm||b.dataset.dr){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}doDel(b.dataset)}
- else if(b.id==='out')auth.signOut();
+ else if(b.id==='out')doOut();
  else if(b.id==='more'){max+=50;route==='rcv'?rlist():route==='exp'?elist():route==='sr'?srlist():list()}
  else if(b.dataset.y){yr+=+b.dataset.y;render()}
  else if(b.closest('[data-m]')){cur=b.closest('[data-m]').dataset.m;location.hash='home'}
@@ -141,9 +148,9 @@ async function upload(files){const out=[];
   if(ct<0&&!fty)throw new Error('Material Type কলাম নেই, আর ফাইলের নামে Raw/Packing/Finished লেখা নেই');
   const lc=L.map(l=>{const i=H.indexOf(nz(l));return i>=0?i:col(AL[l]||[])});
   const px={};Object.keys(EX).forEach(k=>px[k]=col(EX[k]));if(px.loc<0)px.loc=H.findIndex(c=>c.includes('location')||c==='loc'||c.includes('rack'));
-  const cj=col(['rejected','rejectqty','rejectedqty']),cs=col(['short','shortqty','shortage','shortquantity']);const rows=[],P2={};
+  const ce=col(['excess','excessqty','excessquantity']),cj=col(['rejected','rejectqty','rejectedqty']),cs=col(['short','shortqty','shortage','shortquantity']);const rows=[],P2={};
   a.slice(h+1).forEach(r=>{const code=String(r[cc]??'').trim();if(!code||/^total/i.test(code)||nz(code)==='materialcode')return;
-   rows.push([ct>=0&&String(r[ct]).trim()?TY(r[ct]):fty,code,String(r[cn]).replace(/\s+/g,' ').trim(),cu>=0?String(r[cu]).trim():'',...lc.map(i=>i<0?0:num(r[i])),cj<0?0:num(r[cj]),cs<0?0:num(r[cs])]);
+   rows.push([ct>=0&&String(r[ct]).trim()?TY(r[ct]):fty,code,String(r[cn]).replace(/\s+/g,' ').trim(),cu>=0?String(r[cu]).trim():'',...lc.map(i=>i<0?0:num(r[i])),cj<0?0:num(r[cj]),cs<0?0:num(r[cs]),ce<0?0:num(r[ce])]);
    const p={};Object.keys(px).forEach(k=>{if(px[k]>=0&&String(r[px[k]]).trim()!=='')p[k]=k==='ph'||k==='loc'?String(r[px[k]]).trim():ed(r[px[k]])});if(Object.keys(p).length)P2[code]=p});
   if(!rows.length)throw new Error('কোনো মালের সারি পাওয়া যায়নি');
   const title=String(a.slice(0,h).flat().find(x=>/Date From/i.test(x))||'').replace(/\s+/g,' ').trim(),mm=title.match(/Date From\s*:\s*\d{1,2}\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/i),fm=nm.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s_.-]*(\d{4})/);
@@ -158,7 +165,7 @@ async function upload(files){const out=[];
 const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121CO51OXQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
 // ===== পরিচিতির তথ্য: নিচের লেখাগুলো বদলে নিন =====
-const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.4'};
+const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.5'};
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -173,7 +180,8 @@ function assemble(){const nm={},nr={};
 function startSync(){unsub.forEach(f=>f());unsub=[];ready=false;
  unsub.push(db.collection('kv').onSnapshot(s=>{kvDocs={};s.forEach(d=>{const x=d.data();(kvDocs[x.key]=kvDocs[x.key]||[]).push({id:d.id,...x})});assemble();ready=true;render()},e=>{err=e.message;if(e.code==='permission-denied')recheck();else render()}));
  unsub.push(db.collection('ann').onSnapshot(s=>{P={};s.forEach(d=>{const x=d.data();(P[x.m]=P[x.m]||{})[x.code]=x});if(ready&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},e=>{err=e.message}));
- if(isAdmin())unsub.push(db.collection('keys').onSnapshot(s=>{KEYS=[];s.forEach(d=>KEYS.push({id:d.id,...d.data()}));KEYS.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(route==='keys'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},e=>{err=e.message}))}
+ if(isAdmin())unsub.push(db.collection('keys').onSnapshot(s=>{KEYS=[];s.forEach(d=>KEYS.push({id:d.id,...d.data()}));KEYS.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(route==='keys'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},e=>{err=e.message}));
+ startExtra()}
 async function cloudSave(key,obj){const t=JSON.stringify(obj),CH=250000,k=Math.ceil(t.length/CH)||1,v=Date.now(),b=db.batch();
  for(let i=0;i<k;i++)b.set(db.collection('kv').doc(key.replace(':','~')+'~'+v+'~'+i),{key,v,i,n:k,part:t.slice(i*CH,(i+1)*CH)});
  await b.commit();
@@ -183,10 +191,10 @@ function annSave(m,c,k,v){(P[m]=P[m]||{})[c]={...(P[m][c]||{}),[k]:v};const id=m
  at[id+k]=setTimeout(()=>db.collection('ann').doc(id).set({m,code:c,[k]:v},{merge:true}).catch(e=>{err='সেভ হয়নি: '+e.message}),500)}
 async function annBatch(m,P2){const cs=Object.keys(P2);P[m]=P[m]||{};cs.forEach(c=>P[m][c]={...P[m][c],...P2[c]});
  for(let i=0;i<cs.length;i+=400){const b=db.batch();cs.slice(i,i+400).forEach(c=>b.set(db.collection('ann').doc(m+'~'+c.replace(/\//g,'_')),{m,code:c,...P2[c]},{merge:true}));await b.commit()}}
-function loginView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · লগইন করুন</small></div><div class="card"><input id="em" type="email" placeholder="ইমেইল" autocomplete="username"><input id="pw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><button id="login" style="background:var(--a);color:#fff">লগইন</button><button id="reg">নতুন অ্যাকাউন্ট খুলুন</button><small>${esc(err)}</small></div>`}
+function loginView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · লগইন করুন</small></div><div class="card"><input id="em" type="email" placeholder="ইমেইল" autocomplete="username" value="${esc(lastEm)}"><input id="pw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><button id="login" style="background:var(--a);color:#fff">লগইন</button><button id="reg">নতুন অ্যাকাউন্ট খুলুন</button><button id="forgot" style="border:none;background:none;color:var(--a)">পাসওয়ার্ড ভুলে গেছেন?</button><small>${esc(err)}</small></div>`}
 function doLogin(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;err='';
  auth.signInWithEmailAndPassword(e,p).catch(x=>{err=({'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/invalid-email':'ইমেইল ঠিক নয়','auth/network-request-failed':'ইন্টারনেট নেই','auth/invalid-api-key':'API key ভুল'})[x.code]||x.message;render()})}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='pw')doLogin();if(e.target.id==='key')doAct()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='pw')doLogin();if(e.target.id==='key')doAct();if(e.target.id==='cm')sendMsg()}});
 function aview(){document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><div class="hero"><h1>📦 স্টোর স্টক</h1><small>সংস্করণ ${esc(ABOUT.ver)}</small></div><div class="card"><small>${esc(ABOUT.note)}</small></div><div class="card"><small>তৈরি করেছেন</small><br><b>${esc(ABOUT.name)}</b>${ABOUT.title?'<br><small>'+esc(ABOUT.title)+'</small>':''}</div><div class="card"><small>মোবাইল</small><br><b>${esc(ABOUT.phone)}</b></div><div class="card"><small>ওয়েবসাইট</small><br><b>${esc(ABOUT.web)}</b></div>`}
 async function cloudDel(key){const bt=db.batch();(kvDocs[key]||[]).forEach(d=>bt.delete(db.collection('kv').doc(d.id)));await bt.commit()}
 async function doDel(d){err='';try{
@@ -214,19 +222,69 @@ function xdl(){const A=xtable(),ws=XLSX.utils.aoa_to_sheet(A),wb=XLSX.utils.book
  XLSX.writeFile(wb,`Expiry_Report_${xt==='all'?'All':xt.replace(' ','_')}_${new Date().toLocaleDateString('en-CA')}.xlsx`)}
 function xcp(b){navigator.clipboard.writeText(xtable().map(r=>r.join('\t')).join('\n')).then(()=>{b.textContent='✅ কপি হয়েছে'},()=>{b.textContent='কপি করা যায়নি'})}
 function eview(){const o=(v,l,c)=>`<option value="${v}" ${c===v?'selected':''}>${l}</option>`;
- document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⏰ মেয়াদ রিপোর্ট <small>· ${ml(cur)}</small></h2><select id="xt">${o('Raw Material','Raw Material',xt)+o('Packing Material','Packing Material',xt)+o('Finished Goods','Finished Goods',xt)+o('all','সব ধরনের মাল',xt)}</select><select id="xb">${o('pe','Present Exp (এখনকার) দিয়ে',xb)+o('be','Before Exp (আগের) দিয়ে',xb)}</select><div class="row"><button id="xdl">⬇️ Excel ডাউনলোড</button><button id="xcp">📋 কপি</button></div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;elist()}
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⏰ মেয়াদ রিপোর্ট <small>· ${ml(cur)}</small></h2><select id="xt">${o('Raw Material','Raw Material',xt)+o('Packing Material','Packing Material',xt)+o('Finished Goods','Finished Goods',xt)+o('all','সব ধরনের মাল',xt)}</select><select id="xb">${o('pe','Present Exp (এখনকার) দিয়ে',xb)+o('be','Before Exp (আগের) দিয়ে',xb)}</select>${can('dl')?'<div class="row"><button id="xdl">⬇️ Excel ডাউনলোড</button><button id="xcp">📋 কপি</button></div>':''}<input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;elist()}
 function elist(){const{f,nod}=xrows(),ex=f.filter(x=>x.days<0).length,soon=f.filter(x=>x.days>=0&&x.days<=90).length;
  document.getElementById('xs').innerHTML=`🔴 মেয়াদ শেষ: <b>${bn(ex)}</b> · 🟠 ৯০ দিনের মধ্যে: <b>${bn(soon)}</b> · তারিখ নেই: ${bn(nod)} (শুধু স্টক আছে এমন মাল)`;
  let last='';document.getElementById('list').innerHTML=f.slice(0,max).map(x=>{const g=x.days<0?'🔴 মেয়াদ শেষ':x.days<=30?'🟠 ৩০ দিনের মধ্যে শেষ হবে':x.days<=90?'🟡 ৯০ দিনের মধ্যে শেষ হবে':'🟢 মেয়াদ আছে',h=g!==last?`<h3 style="margin:14px 0 0">${g}</h3>`:'';last=g;
   return h+`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])} · ${esc(x.r[0])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div><small>Exp: ${fd(new Date(x.d).toISOString().slice(0,10))} · ${x.days<0?bn(-x.days)+' দিন আগে শেষ':x.days===0?'আজ শেষ':bn(x.days)+' দিন বাকি'}</small></div>`}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 let st='Raw Material';
-const srv=r=>{const p=(P[cur]||{})[r[1]]||{},ph=p.ph!==undefined&&String(p.ph).trim()!==''?num(p.ph):null;return{sh:Math.max(+r[17]||0,ph!==null&&ph<r[15]?r[15]-ph:0),rj:+r[16]||0,ph}};
-function srview(){const cnt=t=>{let a=0,b=0;rowsOf(t).forEach(r=>{const v=srv(r);if(v.sh>0)a++;if(v.rj>0)b++});return[a,b]};
- document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⚠️ Short / Reject Qty <small>· ${ml(cur)}</small></h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${['Raw Material','Packing Material','Finished Goods'].map(t=>{const[a,b]=cnt(t);return `<button class="tile ${t===st?'sel':''}" data-st="${t}" style="padding:8px"><b style="font-size:13px">${t}</b><small>Short ${bn(a)}<br>Reject ${bn(b)}</small></button>`}).join('')}</div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;srlist()}
-function srlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),f=rowsOf(st).map(r=>({r,v:srv(r)})).filter(x=>(x.v.sh>0||x.v.rj>0)&&w.every(y=>(x.r[1]+' '+x.r[2]).toLowerCase().includes(y))).sort((a,b)=>a.r[2].trim().toLowerCase().localeCompare(b.r[2].trim().toLowerCase(),'en',{numeric:true}));
- document.getElementById('xs').innerHTML=`${st}: Short <b>${bn(f.filter(x=>x.v.sh>0).length)}</b>টি আইটেম · Reject <b>${bn(f.filter(x=>x.v.rj>0).length)}</b>টি আইটেম`;
- const body=f.slice(0,max).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div>`+(x.v.sh>0?`<div class="row"><small>Short (ঘাটতি)</small><b>${n(x.v.sh)} ${esc(x.r[3])}</b></div>`:'')+(x.v.rj>0?`<div class="row"><small>Reject</small><b>${n(x.v.rj)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ph!==null?`<small>Physical: ${n(x.v.ph)} · Closing: ${n(x.r[15])}</small>`:'')+'</div>').join('');
- document.getElementById('list').innerHTML=(body||'<p><small>কোনো Short বা Reject নেই।</small></p>')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
+const srv=r=>{const p=(P[cur]||{})[r[1]]||{},ph=p.ph!==undefined&&String(p.ph).trim()!==''?num(p.ph):null;return{sh:Math.max(+r[17]||0,ph!==null&&ph<r[15]?r[15]-ph:0),rj:+r[16]||0,ex:Math.max(+r[18]||0,ph!==null&&ph>r[15]?ph-r[15]:0),ph}};
+function srview(){const cnt=t=>{let a=0,b=0,c=0;rowsOf(t).forEach(r=>{const v=srv(r);if(v.sh>0)a++;if(v.rj>0)b++;if(v.ex>0)c++});return[a,b,c]};
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⚠️ Short / Reject / Excess <small>· ${ml(cur)}</small></h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${['Raw Material','Packing Material','Finished Goods'].map(t=>{const[a,b,c]=cnt(t);return `<button class="tile ${t===st?'sel':''}" data-st="${t}" style="padding:8px"><b style="font-size:13px">${t}</b><small>Short ${bn(a)}<br>Reject ${bn(b)}<br>Excess ${bn(c)}</small></button>`}).join('')}</div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;srlist()}
+function srlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),f=rowsOf(st).map(r=>({r,v:srv(r)})).filter(x=>(x.v.sh>0||x.v.rj>0||x.v.ex>0)&&w.every(y=>(x.r[1]+' '+x.r[2]).toLowerCase().includes(y))).sort((a,b)=>a.r[2].trim().toLowerCase().localeCompare(b.r[2].trim().toLowerCase(),'en',{numeric:true}));
+ document.getElementById('xs').innerHTML=`${st}: Short <b>${bn(f.filter(x=>x.v.sh>0).length)}</b> · Reject <b>${bn(f.filter(x=>x.v.rj>0).length)}</b> · Excess <b>${bn(f.filter(x=>x.v.ex>0).length)}</b> (আইটেম)`;
+ const body=f.slice(0,max).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div>`+(x.v.sh>0?`<div class="row"><small>Short (ঘাটতি)</small><b>${n(x.v.sh)} ${esc(x.r[3])}</b></div>`:'')+(x.v.rj>0?`<div class="row"><small>Reject</small><b>${n(x.v.rj)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ex>0?`<div class="row"><small>Excess (বাড়তি)</small><b>${n(x.v.ex)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ph!==null?`<small>Physical: ${n(x.v.ph)} · Closing: ${n(x.r[15])}</small>`:'')+'</div>').join('');
+ document.getElementById('list').innerHTML=(body||'<p><small>কোনো Short, Reject বা Excess নেই।</small></p>')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
+// ===== অনুমতি, চ্যাট, অনলাইন অবস্থা =====
+const FEATS=[['ph','Physical / Difference'],['sr','Short / Reject / Excess'],['exp','মেয়াদ রিপোর্ট'],['rcv','Receive Detail'],['chat','চ্যাট'],['dl','রিপোর্ট ডাউনলোড']];
+const DEF={ph:false,sr:false,exp:true,rcv:true,chat:true,dl:true};
+let PM={},PERMS={},PRES={},CHAT=[],hb=null,lastEm='';
+const can=f=>isAdmin()||(PM[f]!==undefined?PM[f]:DEF[f]);
+const cms=m=>m.at&&m.at.toMillis?m.at.toMillis():Date.now();
+const quiet=()=>!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');
+const seen=t=>{try{return +localStorage.getItem('cs:'+t)||0}catch(e){return 0}};
+const tm=ms=>new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const isOn=p=>!!(p&&p.online&&p.ts&&p.ts.toMillis&&Date.now()-p.ts.toMillis()<150000);
+const onl=()=>Object.values(PRES).filter(isOn).length;
+function unreadAll(){const o=isAdmin()?'user':'admin';return CHAT.filter(m=>m.from===o&&cms(m)>seen(m.thread)).length}
+document.addEventListener('input',e=>{if(e.target.id==='em')lastEm=e.target.value});
+function beat(on){if(!user)return;db.collection('presence').doc(user.uid).set({email:user.email,ts:firebase.firestore.FieldValue.serverTimestamp(),online:on!==false},{merge:true}).catch(()=>{})}
+function startHB(){stopHB();if(isAdmin())return;beat();hb=setInterval(()=>{if(document.visibilityState==='visible')beat()},90000)}
+function stopHB(){if(hb){clearInterval(hb);hb=null}}
+document.addEventListener('visibilitychange',()=>{if(user&&lic&&lic.ok&&!isAdmin()&&document.visibilityState==='visible')beat()});
+async function doOut(){try{if(user&&!isAdmin())await Promise.race([db.collection('presence').doc(user.uid).set({online:false,ts:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),new Promise(r=>setTimeout(r,1500))])}catch(e){}auth.signOut()}
+function startExtra(){
+ unsub.push(db.collection('perms').doc(user.uid).onSnapshot(d=>{PM=d.exists?d.data():{};if(quiet())render()},()=>{}));
+ const cq=isAdmin()?db.collection('chat').orderBy('at','desc').limit(500):db.collection('chat').where('thread','==',user.uid);
+ unsub.push(cq.onSnapshot(s=>{CHAT=[];s.forEach(d=>CHAT.push({id:d.id,...d.data()}));CHAT.sort((a,b)=>cms(a)-cms(b));if(route==='chat'||route.startsWith('chat-'))updMsgs();else if(quiet())render()},()=>{}));
+ if(isAdmin()){
+  unsub.push(db.collection('presence').onSnapshot(s=>{PRES={};s.forEach(d=>PRES[d.id]=d.data());if((route==='users'||route==='chats'||route==='home')&&quiet())render()},()=>{}));
+  unsub.push(db.collection('perms').onSnapshot(s=>{PERMS={};s.forEach(d=>PERMS[d.id]=d.data());if(route==='users'&&quiet())render()},()=>{}));
+  const iv=setInterval(()=>{if((route==='users'||route==='chats'||route==='home')&&quiet())render()},60000);unsub.push(()=>clearInterval(iv))}
+ startHB()}
+function uview(){const now=Date.now(),U={};
+ KEYS.filter(k=>k.usedBy).forEach(k=>U[k.usedBy]={uid:k.usedBy,email:k.usedEmail,k});
+ Object.entries(PRES).forEach(([id,p])=>{U[id]=U[id]||{uid:id,email:p.email};U[id].p=p});
+ const arr=Object.values(U).map(u=>({...u,on:isOn(u.p)})).sort((a,b)=>b.on-a.on||String(a.email).localeCompare(String(b.email)));
+ document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>👥 ব্যবহারকারী <small>· 🟢 ${bn(arr.filter(u=>u.on).length)}জন অনলাইন</small></h2><p><small>প্রতিটি ব্যবহারকারীকে কোন কোন অংশ দেখতে দেবেন এখানে ঠিক করুন। ${esc(err)}</small></p>`
+ +arr.map(u=>{const pm={...DEF,...(PERMS[u.uid]||{})},k=u.k,ex=k&&k.usedAt?k.usedAt.toMillis()+k.days*864e5:0;
+  return `<div class="card"><b>${u.on?'🟢':'⚪'} ${esc(u.email||u.uid)}</b><br><small>${u.on?'এখন অনলাইন':u.p&&u.p.ts&&u.p.ts.toMillis?'শেষ দেখা: '+tm(u.p.ts.toMillis()):'এখনো অনলাইনে আসেনি'}${k?' · '+(k.revoked?'🚫 অ্যাক্সেস বন্ধ':ex<now?'কী-র মেয়াদ শেষ':'কী-র মেয়াদ '+fd2(ex)):''}</small>`
+  +FEATS.map(([f,l])=>`<div class="row" style="margin-top:6px"><small>${l}</small><button data-pf="${esc(u.uid)}|${f}|${pm[f]?0:1}" style="width:auto;margin:0;padding:4px 10px">${pm[f]?'✅ অনুমতি আছে':'⛔ বন্ধ'}</button></div>`).join('')
+  +`<div class="row" style="margin-top:8px"><button data-chat="${esc(u.uid)}">💬 চ্যাট</button>${k?`<button data-kr="${esc(k.id)}" data-rv="${k.revoked?0:1}">${k.revoked?'✅ আবার চালু':'🚫 বন্ধ করুন'}</button>`:''}</div></div>`}).join('')+(arr.length?'':'<p><small>এখনো কোনো ব্যবহারকারী কী চালু করেনি।</small></p>')}
+const thread=()=>route==='chat'?user.uid:route.slice(5);
+function cbub(m){const me=isAdmin()?m.from==='admin':m.from==='user';return `<div style="display:flex;justify-content:${me?'flex-end':'flex-start'};margin:6px 0"><div class="card" style="margin:0;max-width:82%;${me?'background:var(--a);color:#fff;border-color:var(--a)':''}"><small style="${me?'color:#e6fff4':''}">${esc(m.from==='admin'?'অ্যাডমিন':m.email)} · ${tm(cms(m))}</small><br>${esc(m.text)}</div></div>`}
+function updMsgs(){const el=document.getElementById('msgs');if(!el)return;const t=thread();el.innerHTML=CHAT.filter(m=>m.thread===t).map(cbub).join('')||'<p><small>এখনো কোনো মেসেজ নেই।</small></p>';el.scrollTop=el.scrollHeight;try{localStorage.setItem('cs:'+t,Date.now())}catch(e){}}
+function cview(t){const title=isAdmin()?((CHAT.find(m=>m.thread===t&&m.from==='user')||{}).email||(PRES[t]||{}).email||t):'অ্যাডমিন';
+ document.getElementById('app').innerHTML=`<a class="back" href="${isAdmin()?'#chats':'#home'}">← ফিরে যান</a><h2>💬 ${esc(title)}</h2><div id="msgs" style="height:55vh;overflow-y:auto;padding:4px 0"></div><input id="cm" placeholder="মেসেজ লিখুন" autocomplete="off"><button id="csend" style="background:var(--a);color:#fff">পাঠান</button>`;updMsgs()}
+function sendMsg(){const el=document.getElementById('cm');if(!el)return;const text=el.value.trim();if(!text)return;el.value='';
+ db.collection('chat').add({thread:thread(),uid:user.uid,email:user.email,from:isAdmin()?'admin':'user',text:text.slice(0,900),at:firebase.firestore.FieldValue.serverTimestamp()}).catch(x=>{err=x.message;el.value=text})}
+function clist(){const T={};CHAT.forEach(m=>(T[m.thread]=T[m.thread]||[]).push(m));
+ const arr=Object.entries(T).map(([t,ms])=>({t,ms,last:ms[ms.length-1]})).sort((a,b)=>cms(b.last)-cms(a.last));
+ document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>💬 চ্যাট</h2><p><small>ব্যবহারকারীর আইডি (ইমেইল) অনুযায়ী আলাদা চ্যাট। নতুন চ্যাট শুরু করতে ব্যবহারকারী পেজ থেকে 💬 চাপুন।</small></p>`
+ +arr.map(x=>{const em=(x.ms.find(m=>m.from==='user')||{}).email||(PRES[x.t]||{}).email||x.t,un=x.ms.filter(m=>m.from==='user'&&cms(m)>seen(x.t)).length;
+  return `<div class="card" data-cth="${esc(x.t)}"><div class="row"><b>${isOn(PRES[x.t])?'🟢':'⚪'} ${esc(em)}</b>${un?`<b class="q">🔴 ${bn(un)}</b>`:''}</div><small>${x.last.from==='admin'?'আপনি: ':''}${esc(String(x.last.text).slice(0,60))}</small></div>`}).join('')+(arr.length?'':'<p><small>এখনো কোনো চ্যাট নেই।</small></p>')}
+function doForgot(){const e=document.getElementById('em').value.trim();lastEm=e;if(!e){err='আগে ইমেইল ঘরে আপনার ইমেইল লিখুন';render();return}
+ auth.sendPasswordResetEmail(e).then(()=>{err='✅ পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স ও Spam ফোল্ডার দেখুন।';render()}).catch(x=>{err=({'auth/invalid-email':'ইমেইল ঠিক নয়','auth/user-not-found':'এই ইমেইলে অ্যাকাউন্ট নেই','auth/network-request-failed':'ইন্টারনেট নেই'})[x.code]||x.message;render()})}
 let lic=null,KEYS=[];
 const fd2=ms=>ms?fd(new Date(ms).toLocaleDateString('en-CA')):'-';
 async function loadLic(){
@@ -253,6 +311,6 @@ function doRegister(){const e=document.getElementById('em').value.trim(),p=docum
 async function genKey(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A[x%32]).join(''),id='AH-'+c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8,12);
  await db.collection('keys').doc(id).set({days:60,usedBy:null,usedAt:null,usedEmail:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
 function kview(){const now=Date.now();document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>🔑 অ্যাক্সেস কী</h2><button id="gen" style="background:var(--a);color:#fff">➕ নতুন কী বানান (৬০ দিন)</button><p><small>প্রতিটি কী একজনের একটি অ্যাকাউন্টে একবারই চলে। চালু করার দিন থেকে ৬০ দিন। কী মুছলে ওই ব্যবহারকারীর অ্যাক্সেস সঙ্গে সঙ্গে বন্ধ। ${esc(err)}</small></p>`+KEYS.map(k=>{const ex=k.usedAt?k.usedAt.toMillis()+k.days*864e5:0;return `<div class="card"><div class="row"><b>${esc(k.id)}</b><button data-kd="${esc(k.id)}" style="width:auto">✕</button></div><small>${k.usedBy?'👤 '+esc(k.usedEmail||'')+' · '+(k.revoked?'🚫 বন্ধ':ex<now?'মেয়াদ শেষ ('+fd2(ex)+')':'চালু · মেয়াদ '+fd2(ex)):'অব্যবহৃত'}</small>${k.usedBy?`<button data-kr="${esc(k.id)}" data-rv="${k.revoked?0:1}" style="margin-top:8px">${k.revoked?'✅ আবার চালু করুন':'🚫 অ্যাক্সেস বন্ধ করুন'}</button>`:''}</div>`}).join('')}
-auth.onAuthStateChanged(async u=>{user=u;err='';lic=null;if(u){render();await loadLic();if(lic.ok)startSync()}else{unsub.forEach(f=>f());unsub=[];M={};P={};RM={};KEYS=[];ready=false}render()});
+auth.onAuthStateChanged(async u=>{user=u;err='';lic=null;if(u){render();await loadLic();if(lic.ok)startSync()}else{unsub.forEach(f=>f());unsub=[];M={};P={};RM={};KEYS=[];ready=false;stopHB();PM={};CHAT=[]}render()});
 route=location.hash.slice(1)||'home';render();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
