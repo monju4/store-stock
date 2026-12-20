@@ -63,11 +63,11 @@ function render(){
  if(!lic.ok){licView();return}
  if(!ready){A.innerHTML='<div class="card">⏳ ডাটা লোড হচ্ছে… <small>'+esc(err)+'</small></div>';return}
  if(route==='home'){
-  A.innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · স্টক রিপোর্ট</small><select id="mon">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select><small>${esc(M[cur]?.title||'')}</small></div>`
+  A.innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · স্টক রিপোর্ট · v${ABOUT.ver}</small><select id="mon">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select><small>${esc(M[cur]?.title||'')}</small></div>`
   +T.map((t,i)=>`<a class="tile" href="#t${i}"><span class="i">${t[1]}</span><span><b>${t[0]}</b><small>${t[2]} · ${bn(rowsOf(t[0]).length)}টি মাল</small></span></a>`).join('')
-  +`<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a><a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a>`
-  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small><button id="out">লগআউট</button></div>`}
- else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
+  +`<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a><a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a><a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
+  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small><button id="out">লগআউট</button></div>`}
+ else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
   A.innerHTML=`<a class="back" href="#home">← হোম</a><div class="row"><button data-y="-1" style="width:20%">◀</button><h2 style="align-self:center">${bn(yr)}</h2><button data-y="1" style="width:20%">▶</button></div><p></p><div class="grid">`
   +MN.map((x,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),d=M[m];return `<button class="tile ${d?'':'dim'} ${m===cur?'sel':''}" ${d?`data-m="${m}"`:'disabled'}><b>${x}</b><small>${d?bn(d.rows.length)+'টি মাল':'রিপোর্ট নেই'}</small></button>`}).join('')+'</div>'}
  else{
@@ -85,18 +85,22 @@ function list(){
   +`<hr><small>Physical</small><input data-k="ph" inputmode="decimal" value="${esc(p.ph??'')}"><div class="row"><small>Difference (Physical − Closing)</small><b id="df">${d===null?'-':(d>0?'+':'')+n(d)}</b></div>`
   +`<small>Before Exp</small><input data-k="be" value="${esc(ed(fb(r[1],'be')))}"><small>Present Exp</small><input data-k="pe" value="${esc(ed(fb(r[1],'pe')))}"><small>লোকেশন</small><input data-k="loc" placeholder="র‍্যাক/শেলফ" value="${esc(fb(r[1],'loc'))}">`:'')+'</div>'}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='q'){q=t.value;max=50;route==='rcv'?rlist():list()}
+ if(t.id==='q'){q=t.value;max=50;route==='rcv'?rlist():route==='exp'?elist():list()}
  else if(t.dataset.k){const c=open;{(P[cur]=P[cur]||{})[c]={...(P[cur][c]||{}),[t.dataset.k]:t.value};annSave(cur,c,t.dataset.k,t.value);
   if(t.dataset.k==='ph'){const r=rowsOf().find(x=>x[1]===c),d=t.value===''?null:num(t.value)-r[15];document.getElementById('df').textContent=d===null?'-':(d>0?'+':'')+n(d)}}}});
-document.addEventListener('change',e=>{if(e.target.id==='mon'){cur=e.target.value;render()}if(e.target.id==='rmon'){rcur=e.target.value;open='';render()}if(e.target.id==='file')upload(e.target.files)});
+document.addEventListener('change',e=>{if(e.target.id==='mon'){cur=e.target.value;render()}if(e.target.id==='rmon'){rcur=e.target.value;open='';render()}if(e.target.id==='xt'||e.target.id==='xb'){if(e.target.id==='xt')xt=e.target.value;else xb=e.target.value;max=50;elist()}if(e.target.id==='file')upload(e.target.files)});
 document.addEventListener('click',e=>{const b=e.target;
  if(b.id==='login')doLogin();
  else if(b.id==='reg')doRegister();
  else if(b.id==='act')doAct();
  else if(b.id==='gen')genKey().catch(x=>{err=x.message;render()});
  else if(b.dataset.kd){if(b.textContent==='✕'){b.textContent='মুছবেন?';return}db.collection('keys').doc(b.dataset.kd).delete().catch(x=>{err=x.message})}
+ else if(b.id==='xdl')xdl();
+ else if(b.id==='xcp')xcp(b);
+ else if(b.dataset.kr){if(b.dataset.rv==='1'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}db.collection('keys').doc(b.dataset.kr).update({revoked:b.dataset.rv==='1'}).catch(x=>{err=x.message;render()})}
+ else if(b.dataset.dm||b.dataset.dr){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}doDel(b.dataset)}
  else if(b.id==='out')auth.signOut();
- else if(b.id==='more'){max+=50;route==='rcv'?rlist():list()}
+ else if(b.id==='more'){max+=50;route==='rcv'?rlist():route==='exp'?elist():list()}
  else if(b.dataset.y){yr+=+b.dataset.y;render()}
  else if(b.closest('[data-m]')){cur=b.closest('[data-m]').dataset.m;location.hash='home'}
  else if(b.tagName!=='INPUT'){const g=b.closest('[data-g]');if(g){open=open===g.dataset.g?'':g.dataset.g;rlist();return}const c=b.closest('[data-c]');if(c){open=open===c.dataset.c?'':c.dataset.c;list()}}});
@@ -140,6 +144,8 @@ async function upload(files){const out=[];
 // ===== Firebase (ক্লাউড সিংক) =====
 const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121C0510XQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
+// ===== পরিচিতির তথ্য: নিচের লেখাগুলো বদলে নিন =====
+const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.3'};
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -168,18 +174,50 @@ function loginView(){document.getElementById('app').innerHTML=`<div class="hero"
 function doLogin(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;err='';
  auth.signInWithEmailAndPassword(e,p).catch(x=>{err=({'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/invalid-email':'ইমেইল ঠিক নয়','auth/network-request-failed':'ইন্টারনেট নেই','auth/invalid-api-key':'API key ভুল'})[x.code]||x.message;render()})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='pw')doLogin();if(e.target.id==='key')doAct()}});
+function aview(){document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><div class="hero"><h1>📦 স্টোর স্টক</h1><small>সংস্করণ ${esc(ABOUT.ver)}</small></div><div class="card"><small>${esc(ABOUT.note)}</small></div><div class="card"><small>তৈরি করেছেন</small><br><b>${esc(ABOUT.name)}</b>${ABOUT.title?'<br><small>'+esc(ABOUT.title)+'</small>':''}</div><div class="card"><small>মোবাইল</small><br><b>${esc(ABOUT.phone)}</b></div><div class="card"><small>ওয়েবসাইট</small><br><b>${esc(ABOUT.web)}</b></div>`}
+async function cloudDel(key){const bt=db.batch();(kvDocs[key]||[]).forEach(d=>bt.delete(db.collection('kv').doc(d.id)));await bt.commit()}
+async function doDel(d){err='';try{
+ if(d.dr)await cloudDel('rcv:'+d.dr);
+ else{const[m,t]=d.dm.split('|'),rows=(M[m]?.rows||[]).filter(r=>r[0]!==t);if(rows.length)await cloudSave('stock:'+m,{title:M[m].title,rows});else await cloudDel('stock:'+m)}
+ }catch(x){err=x.message}render()}
+function mview(){const ms=Object.keys(M).sort().reverse(),rs=Object.keys(RM).sort().reverse();
+ document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>🗂️ আপলোড করা ডাটা</h2><p><small>ভুল ফাইল আপলোড হলে এখান থেকে মুছে ঠিক ফাইলটি আবার আপলোড করুন। ${esc(err)}</small></p>`
+ +ms.map(m=>{const c={};M[m].rows.forEach(r=>c[r[0]]=(c[r[0]]||0)+1);return `<div class="card"><b>স্টক · ${ml(m)}</b>`+Object.entries(c).map(([t,n])=>`<div class="row"><small>${esc(t)} · ${bn(n)}টি</small><button data-dm="${esc(m+'|'+t)}" style="width:auto">মুছুন</button></div>`).join('')+'</div>'}).join('')
+ +rs.map(m=>`<div class="card"><div class="row"><b>Receive Detail · ${ml(m)}</b><button data-dr="${m}" style="width:auto">মুছুন</button></div><small>${bn(RM[m].length)}টি GRN</small></div>`).join('')}
+let xb='pe',xt='Raw Material';
+const pd=v=>{const s=String(v??'').trim();if(!s)return null;let m;
+ if(/^\d{5}(\.\d+)?$/.test(s)&&+s>25000&&+s<80000)return Date.UTC(1899,11,30)+Math.floor(+s)*864e5;
+ if(m=s.match(/^(\d{1,2})[\s\/.-]([A-Za-z]{3})[a-z]*[\s\/.-](\d{4})$/))return Date.UTC(+m[3],MS.indexOf(m[2].toLowerCase()),+m[1]);
+ if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))return Date.UTC(+m[3],+m[2]-1,+m[1]);
+ if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return Date.UTC(+m[1],+m[2]-1,+m[3]);return null};
+const xd=r=>{const be=pd(fb(r[1],'be')),pe=pd(fb(r[1],'pe'));return xb==='be'?be:xb==='pe'?pe:(be&&pe?Math.min(be,pe):be||pe)};
+function xrows(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),nd=new Date(),t0=Date.UTC(nd.getFullYear(),nd.getMonth(),nd.getDate()),f=[];let nod=0;
+ rowsOf(xt==='all'?'':xt).forEach(r=>{if(!(r[15]>0)||!w.every(x=>(r[1]+' '+r[2]).toLowerCase().includes(x)))return;const d=xd(r);if(d==null){nod++;return}f.push({r,d,days:Math.round((d-t0)/864e5)})});
+ f.sort((a,b)=>a.d-b.d||a.r[2].localeCompare(b.r[2]));return{f,nod}}
+const ds=v=>{const t=pd(v);return t==null?'':fd(new Date(t).toISOString().slice(0,10))};
+function xtable(){const{f}=xrows(),st=x=>x.days<0?'মেয়াদ শেষ':x.days<=30?'৩০ দিনের মধ্যে':x.days<=90?'৯০ দিনের মধ্যে':'মেয়াদ আছে';
+ return [['ক্রম','অবস্থা','Material Code','Material Name','Type','Unit','Closing Stock','Location','Before Exp','Present Exp','বাকি দিন (মাইনাস = শেষ)'],...f.map((x,i)=>[i+1,st(x),x.r[1],x.r[2],x.r[0],x.r[3],x.r[15],fb(x.r[1],'loc'),ds(fb(x.r[1],'be')),ds(fb(x.r[1],'pe')),x.days])]}
+function xdl(){const A=xtable(),ws=XLSX.utils.aoa_to_sheet(A),wb=XLSX.utils.book_new();ws['!cols']=[6,16,16,38,16,6,12,14,13,13,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Expiry');
+ XLSX.writeFile(wb,`Expiry_Report_${xt==='all'?'All':xt.replace(' ','_')}_${new Date().toLocaleDateString('en-CA')}.xlsx`)}
+function xcp(b){navigator.clipboard.writeText(xtable().map(r=>r.join('\t')).join('\n')).then(()=>{b.textContent='✅ কপি হয়েছে'},()=>{b.textContent='কপি করা যায়নি'})}
+function eview(){const o=(v,l,c)=>`<option value="${v}" ${c===v?'selected':''}>${l}</option>`;
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⏰ মেয়াদ রিপোর্ট <small>· ${ml(cur)}</small></h2><select id="xt">${o('Raw Material','Raw Material',xt)+o('Packing Material','Packing Material',xt)+o('Finished Goods','Finished Goods',xt)+o('all','সব ধরনের মাল',xt)}</select><select id="xb">${o('pe','Present Exp (এখনকার) দিয়ে',xb)+o('be','Before Exp (আগের) দিয়ে',xb)}</select><div class="row"><button id="xdl">⬇️ Excel ডাউনলোড</button><button id="xcp">📋 কপি</button></div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;elist()}
+function elist(){const{f,nod}=xrows(),ex=f.filter(x=>x.days<0).length,soon=f.filter(x=>x.days>=0&&x.days<=90).length;
+ document.getElementById('xs').innerHTML=`🔴 মেয়াদ শেষ: <b>${bn(ex)}</b> · 🟠 ৯০ দিনের মধ্যে: <b>${bn(soon)}</b> · তারিখ নেই: ${bn(nod)} (শুধু স্টক আছে এমন মাল)`;
+ let last='';document.getElementById('list').innerHTML=f.slice(0,max).map(x=>{const g=x.days<0?'🔴 মেয়াদ শেষ':x.days<=30?'🟠 ৩০ দিনের মধ্যে শেষ হবে':x.days<=90?'🟡 ৯০ দিনের মধ্যে শেষ হবে':'🟢 মেয়াদ আছে',h=g!==last?`<h3 style="margin:14px 0 0">${g}</h3>`:'';last=g;
+  return h+`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])} · ${esc(x.r[0])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div><small>Exp: ${fd(new Date(x.d).toISOString().slice(0,10))} · ${x.days<0?bn(-x.days)+' দিন আগে শেষ':x.days===0?'আজ শেষ':bn(x.days)+' দিন বাকি'}</small></div>`}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 let lic=null,KEYS=[];
 const fd2=ms=>ms?fd(new Date(ms).toLocaleDateString('en-CA')):'-';
 async function loadLic(){
  if(isAdmin()){lic={ok:true,admin:true};return}
- let exp=0,why='';
+ let exp=0,why='',rev=false;
  try{const l=await db.collection('licenses').doc(user.uid).get();
   if(l.exists){const k=await db.collection('keys').doc(l.data().key).get();
-   if(k.exists&&k.data().usedBy===user.uid&&k.data().usedAt){exp=k.data().usedAt.toMillis()+k.data().days*864e5;try{localStorage.setItem('licexp:'+user.uid,exp)}catch(e){}}}
+   if(k.exists&&k.data().revoked){rev=true;try{localStorage.removeItem('licexp:'+user.uid)}catch(e){}}else if(k.exists&&k.data().usedBy===user.uid&&k.data().usedAt){exp=k.data().usedAt.toMillis()+k.data().days*864e5;try{localStorage.setItem('licexp:'+user.uid,exp)}catch(e){}}}
  }catch(e){if(e.code==='unavailable'||e.code==='failed-precondition'){exp=+localStorage.getItem('licexp:'+user.uid)||0}else why=e.message}
- lic={ok:exp>Date.now(),exp,why}}
+ lic={ok:!rev&&exp>Date.now(),exp,why,rev}}
 async function recheck(){await loadLic();if(!lic.ok){unsub.forEach(f=>f());unsub=[];ready=false}render()}
-function licView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>🔑 অ্যাক্সেস কী</h1><small>${lic.exp?'আপনার কী-র মেয়াদ শেষ হয়েছে ('+fd2(lic.exp)+')। নতুন কী দিন।':'অ্যাপ চালাতে অ্যাক্সেস কী দরকার। অ্যাডমিনের কাছ থেকে কী নিন।'}</small></div><div class="card"><input id="key" placeholder="AH-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="act" style="background:var(--a);color:#fff">চালু করুন</button><small>${esc(err||lic.why)}</small></div><div class="card"><small>${esc(user.email)}</small><button id="out">লগআউট</button></div>`}
+function licView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>🔑 অ্যাক্সেস কী</h1><small>${lic.rev?'আপনার অ্যাক্সেস অ্যাডমিন বন্ধ করে দিয়েছেন। অ্যাডমিনের সাথে যোগাযোগ করুন।':lic.exp?'আপনার কী-র মেয়াদ শেষ হয়েছে ('+fd2(lic.exp)+')। নতুন কী দিন।':'অ্যাপ চালাতে অ্যাক্সেস কী দরকার। অ্যাডমিনের কাছ থেকে কী নিন।'}</small></div><div class="card"><input id="key" placeholder="AH-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="act" style="background:var(--a);color:#fff">চালু করুন</button><small>${esc(err||lic.why)}</small></div><div class="card"><small>${esc(user.email)}</small><button id="out">লগআউট</button></div>`}
 async function doAct(){const key=document.getElementById('key').value.trim().toUpperCase();err='';
  try{if(!key)throw new Error('কী লিখুন');
   const kr=db.collection('keys').doc(key),sn=await kr.get();
@@ -193,7 +231,7 @@ function doRegister(){const e=document.getElementById('em').value.trim(),p=docum
  auth.createUserWithEmailAndPassword(e,p).catch(x=>{err=({'auth/email-already-in-use':'এই ইমেইল আগেই আছে, লগইন করুন','auth/weak-password':'পাসওয়ার্ড অন্তত ৬ অক্ষর দিন','auth/invalid-email':'ইমেইল ঠিক নয়','auth/operation-not-allowed':'নতুন অ্যাকাউন্ট খোলা বন্ধ আছে'})[x.code]||x.message;render()})}
 async function genKey(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A[x%32]).join(''),id='AH-'+c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8,12);
  await db.collection('keys').doc(id).set({days:60,usedBy:null,usedAt:null,usedEmail:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
-function kview(){const now=Date.now();document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>🔑 অ্যাক্সেস কী</h2><button id="gen" style="background:var(--a);color:#fff">➕ নতুন কী বানান (৬০ দিন)</button><p><small>প্রতিটি কী একজনের একটি অ্যাকাউন্টে একবারই চলে। চালু করার দিন থেকে ৬০ দিন। কী মুছলে ওই ব্যবহারকারীর অ্যাক্সেস সঙ্গে সঙ্গে বন্ধ। ${esc(err)}</small></p>`+KEYS.map(k=>{const ex=k.usedAt?k.usedAt.toMillis()+k.days*864e5:0;return `<div class="card"><div class="row"><b>${esc(k.id)}</b><button data-kd="${esc(k.id)}" style="width:auto">✕</button></div><small>${k.usedBy?esc(k.usedEmail||'')+' · মেয়াদ '+fd2(ex)+(ex<now?' (শেষ)':''):'অব্যবহৃত'}</small></div>`}).join('')}
+function kview(){const now=Date.now();document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>🔑 অ্যাক্সেস কী</h2><button id="gen" style="background:var(--a);color:#fff">➕ নতুন কী বানান (৬০ দিন)</button><p><small>প্রতিটি কী একজনের একটি অ্যাকাউন্টে একবারই চলে। চালু করার দিন থেকে ৬০ দিন। কী মুছলে ওই ব্যবহারকারীর অ্যাক্সেস সঙ্গে সঙ্গে বন্ধ। ${esc(err)}</small></p>`+KEYS.map(k=>{const ex=k.usedAt?k.usedAt.toMillis()+k.days*864e5:0;return `<div class="card"><div class="row"><b>${esc(k.id)}</b><button data-kd="${esc(k.id)}" style="width:auto">✕</button></div><small>${k.usedBy?'👤 '+esc(k.usedEmail||'')+' · '+(k.revoked?'🚫 বন্ধ':ex<now?'মেয়াদ শেষ ('+fd2(ex)+')':'চালু · মেয়াদ '+fd2(ex)):'অব্যবহৃত'}</small>${k.usedBy?`<button data-kr="${esc(k.id)}" data-rv="${k.revoked?0:1}" style="margin-top:8px">${k.revoked?'✅ আবার চালু করুন':'🚫 অ্যাক্সেস বন্ধ করুন'}</button>`:''}</div>`}).join('')}
 auth.onAuthStateChanged(async u=>{user=u;err='';lic=null;if(u){render();await loadLic();if(lic.ok)startSync()}else{unsub.forEach(f=>f());unsub=[];M={};P={};RM={};KEYS=[];ready=false}render()});
 route=location.hash.slice(1)||'home';render();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
