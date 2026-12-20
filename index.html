@@ -47,11 +47,22 @@ const dt=v=>{if(v===''||v==null)return '';const p=(y,m,d)=>y+'-'+String(m).padSt
  const s=String(v).trim();let m=s.match(/([A-Za-z]{3})[a-z]*\s+(\d{1,2})\s*,?\s+(\d{4})/);if(m)return p(m[3],MS.indexOf(m[1].toLowerCase())+1,m[2]);
  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m){const a=+m[1],b=+m[2];return a>12?p(m[3],b,a):p(m[3],a,b)}
  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?p(m[1],m[2],m[3]):s};
-function rview(){const ms=Object.keys(RM).sort();document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>🚚 Receive Detail</h2><select id="rmon">${ms.map(m=>`<option value="${m}" ${m===rcur?'selected':''}>${ml(m)}</option>`).join('')}</select><input id="q" type="search" placeholder="কোড, নাম, GRN বা সাপ্লায়ার লিখুন" value="${esc(q)}"><p><small id="count"></small></p></div><div id="list"></div>`;rlist()}
-function rlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),f=(RM[rcur]||[]).filter(r=>w.every(x=>(r[1]+' '+r[5]+' '+r[8]+' '+r[9]).toLowerCase().includes(x))).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'en',{numeric:true}));
- document.getElementById('count').textContent=bn(f.length)+'টি রিসিভ (GRN সিরিয়াল অনুযায়ী)';
- document.getElementById('list').innerHTML=f.slice(0,max).map(r=>{const o=open===r[1];return `<div class="card" data-g="${esc(r[1])}"><div class="row"><span><b>${esc(r[9])}</b><br><small>${esc(r[8])} · GRN ${esc(r[1])} · ${fd(r[2])}</small></span><b class="q">${n(r[12])} ${esc(r[10])}</b></div><small>${esc(r[5])}</small>`
- +(o?'<hr>'+[['GRN No',r[1]],['GRN Date',fd(r[2])],['Supplier',r[5]],['PO/Invoice No',r[3]],['PO/Invoice Date',fd(r[4])],['Challan No',r[6]],['Challan Date',fd(r[7])],['Challan Quantity',n(r[11])+' '+r[10]],['Receive Quantity',n(r[12])+' '+r[10]],['VAT Challan No',r[13]||'-'],['VAT Challan Date',fd(r[14])||'-']].map(x=>`<div class="row"><small>${x[0]}</small><span>${esc(x[1])}</span></div>`).join(''):'')+'</div>'}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
+let rmode='grn';
+function rview(){const ms=Object.keys(RM).sort(),b=(id,l,on)=>`<button id="${id}" ${on?'style="background:var(--a);color:#fff"':''}>${l}</button>`;
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>🚚 Receive Detail</h2><select id="rmon">${ms.map(m=>`<option value="${m}" ${m===rcur?'selected':''}>${ml(m)}</option>`).join('')}</select><div class="row">${b('rm1','📄 GRN তালিকা',rmode==='grn')+b('rm2','📊 আইটেম অনুযায়ী মোট',rmode==='item')}</div><input id="q" type="search" placeholder="কোড, নাম, GRN বা সাপ্লায়ার লিখুন" value="${esc(q)}"><p><small id="count"></small></p></div><div id="list"></div>`;rlist()}
+function rlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),all=RM[rcur]||[],tot={};
+ all.forEach(r=>{const t=tot[r[8]]=tot[r[8]]||{c:0,q:0};t.c++;t.q+=+r[12]||0});
+ const f=all.filter(r=>w.every(x=>(r[1]+' '+r[5]+' '+r[8]+' '+r[9]).toLowerCase().includes(x))),cnt=document.getElementById('count'),L=document.getElementById('list'),more=k=>k>max?'<button id="more">আরও দেখুন</button>':'';
+ if(rmode==='item'){const g={};f.forEach(r=>(g[r[8]]=g[r[8]]||[]).push(r));
+  const it=Object.values(g).sort((a,b)=>a[0][9].trim().toLowerCase().localeCompare(b[0][9].trim().toLowerCase(),'en',{numeric:true}));
+  cnt.textContent=`${bn(it.length)}টি আইটেম · মোট ${bn(f.length)} বার রিসিভ (A → Z)`;
+  L.innerHTML=it.slice(0,max).map(rs=>{const r0=rs[0],tq=rs.reduce((x,r)=>x+(+r[12]||0),0),o=open==='i:'+r0[8];
+   return `<div class="card" data-g="i:${esc(r0[8])}"><div class="row"><span><b>${esc(r0[9])}</b><br><small>${esc(r0[8])}</small></span><b class="q">${n(tq)} ${esc(r0[10])}</b></div><small>${bn(rs.length)} বার রিসিভ · মোট ${n(tq)} ${esc(r0[10])}</small>`
+   +(o?'<hr>'+rs.slice().sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'en',{numeric:true})).map(r=>`<div class="row"><small>GRN ${esc(r[1])} · ${fd(r[2])} · ${esc(r[5])}</small><span>${n(r[12])}</span></div>`).join(''):'')+'</div>'}).join('')+more(it.length);return}
+ f.sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'en',{numeric:true}));
+ cnt.textContent=bn(f.length)+'টি রিসিভ (GRN সিরিয়াল অনুযায়ী)';
+ L.innerHTML=f.slice(0,max).map(r=>{const o=open===r[1],t=tot[r[8]];return `<div class="card" data-g="${esc(r[1])}"><div class="row"><span><b>${esc(r[9])}</b><br><small>${esc(r[8])} · GRN ${esc(r[1])} · ${fd(r[2])}</small></span><b class="q">${n(r[12])} ${esc(r[10])}</b></div><small>${esc(r[5])}</small><br><small>🔁 এই মাস এই মাল ${bn(t.c)} বার রিসিভ · মোট ${n(t.q)} ${esc(r[10])}</small>`
+ +(o?'<hr>'+[['GRN No',r[1]],['GRN Date',fd(r[2])],['Supplier',r[5]],['PO/Invoice No',r[3]],['PO/Invoice Date',fd(r[4])],['Challan No',r[6]],['Challan Date',fd(r[7])],['Challan Quantity',n(r[11])+' '+r[10]],['Receive Quantity',n(r[12])+' '+r[10]],['VAT Challan No',r[13]||'-'],['VAT Challan Date',fd(r[14])||'-']].map(x=>`<div class="row"><small>${x[0]}</small><span>${esc(x[1])}</span></div>`).join(''):'')+'</div>'}).join('')+more(f.length)}
 
 const fb=(c,k)=>{for(const m of months().filter(m=>m<=cur).reverse()){const v=(P[m]||{})[c]?.[k];if(v!==undefined&&String(v).trim()!=='')return v}return k==='loc'?(loc[c]||''):''};
 const saveM=m=>put('m:'+m,M[m])&put('months',months());
@@ -65,9 +76,9 @@ function render(){
  if(route==='home'){
   A.innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · স্টক রিপোর্ট · v${ABOUT.ver}</small><select id="mon">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select><small>${esc(M[cur]?.title||'')}</small></div>`
   +T.map((t,i)=>`<a class="tile" href="#t${i}"><span class="i">${t[1]}</span><span><b>${t[0]}</b><small>${t[2]} · ${bn(rowsOf(t[0]).length)}টি মাল</small></span></a>`).join('')
-  +`<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a><a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a><a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
+  +`<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a><a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a><a class="tile" href="#sr"><span class="i">⚠️</span><span><b>Short / Reject Qty</b><small>স্টক থেকে নিজে হিসাব হয়</small></span></a><a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
   +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small><button id="out">লগআউট</button></div>`}
- else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
+ else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='sr'){srview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
   A.innerHTML=`<a class="back" href="#home">← হোম</a><div class="row"><button data-y="-1" style="width:20%">◀</button><h2 style="align-self:center">${bn(yr)}</h2><button data-y="1" style="width:20%">▶</button></div><p></p><div class="grid">`
   +MN.map((x,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),d=M[m];return `<button class="tile ${d?'':'dim'} ${m===cur?'sel':''}" ${d?`data-m="${m}"`:'disabled'}><b>${x}</b><small>${d?bn(d.rows.length)+'টি মাল':'রিপোর্ট নেই'}</small></button>`}).join('')+'</div>'}
  else{
@@ -85,7 +96,7 @@ function list(){
   +`<hr><small>Physical</small><input data-k="ph" inputmode="decimal" value="${esc(p.ph??'')}"><div class="row"><small>Difference (Physical − Closing)</small><b id="df">${d===null?'-':(d>0?'+':'')+n(d)}</b></div>`
   +`<small>Before Exp</small><input data-k="be" value="${esc(ed(fb(r[1],'be')))}"><small>Present Exp</small><input data-k="pe" value="${esc(ed(fb(r[1],'pe')))}"><small>লোকেশন</small><input data-k="loc" placeholder="র‍্যাক/শেলফ" value="${esc(fb(r[1],'loc'))}">`:'')+'</div>'}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='q'){q=t.value;max=50;route==='rcv'?rlist():route==='exp'?elist():list()}
+ if(t.id==='q'){q=t.value;max=50;route==='rcv'?rlist():route==='exp'?elist():route==='sr'?srlist():list()}
  else if(t.dataset.k){const c=open;{(P[cur]=P[cur]||{})[c]={...(P[cur][c]||{}),[t.dataset.k]:t.value};annSave(cur,c,t.dataset.k,t.value);
   if(t.dataset.k==='ph'){const r=rowsOf().find(x=>x[1]===c),d=t.value===''?null:num(t.value)-r[15];document.getElementById('df').textContent=d===null?'-':(d>0?'+':'')+n(d)}}}});
 document.addEventListener('change',e=>{if(e.target.id==='mon'){cur=e.target.value;render()}if(e.target.id==='rmon'){rcur=e.target.value;open='';render()}if(e.target.id==='xt'||e.target.id==='xb'){if(e.target.id==='xt')xt=e.target.value;else xb=e.target.value;max=50;elist()}if(e.target.id==='file')upload(e.target.files)});
@@ -95,12 +106,14 @@ document.addEventListener('click',e=>{const b=e.target;
  else if(b.id==='act')doAct();
  else if(b.id==='gen')genKey().catch(x=>{err=x.message;render()});
  else if(b.dataset.kd){if(b.textContent==='✕'){b.textContent='মুছবেন?';return}db.collection('keys').doc(b.dataset.kd).delete().catch(x=>{err=x.message})}
+ else if(b.id==='rm1'||b.id==='rm2'){rmode=b.id==='rm1'?'grn':'item';open='';render()}
+ else if(b.closest('[data-st]')){st=b.closest('[data-st]').dataset.st;max=50;srview()}
  else if(b.id==='xdl')xdl();
  else if(b.id==='xcp')xcp(b);
  else if(b.dataset.kr){if(b.dataset.rv==='1'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}db.collection('keys').doc(b.dataset.kr).update({revoked:b.dataset.rv==='1'}).catch(x=>{err=x.message;render()})}
  else if(b.dataset.dm||b.dataset.dr){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}doDel(b.dataset)}
  else if(b.id==='out')auth.signOut();
- else if(b.id==='more'){max+=50;route==='rcv'?rlist():route==='exp'?elist():list()}
+ else if(b.id==='more'){max+=50;route==='rcv'?rlist():route==='exp'?elist():route==='sr'?srlist():list()}
  else if(b.dataset.y){yr+=+b.dataset.y;render()}
  else if(b.closest('[data-m]')){cur=b.closest('[data-m]').dataset.m;location.hash='home'}
  else if(b.tagName!=='INPUT'){const g=b.closest('[data-g]');if(g){open=open===g.dataset.g?'':g.dataset.g;rlist();return}const c=b.closest('[data-c]');if(c){open=open===c.dataset.c?'':c.dataset.c;list()}}});
@@ -128,9 +141,9 @@ async function upload(files){const out=[];
   if(ct<0&&!fty)throw new Error('Material Type কলাম নেই, আর ফাইলের নামে Raw/Packing/Finished লেখা নেই');
   const lc=L.map(l=>{const i=H.indexOf(nz(l));return i>=0?i:col(AL[l]||[])});
   const px={};Object.keys(EX).forEach(k=>px[k]=col(EX[k]));if(px.loc<0)px.loc=H.findIndex(c=>c.includes('location')||c==='loc'||c.includes('rack'));
-  const rows=[],P2={};
+  const cj=col(['rejected','rejectqty','rejectedqty']),cs=col(['short','shortqty','shortage','shortquantity']);const rows=[],P2={};
   a.slice(h+1).forEach(r=>{const code=String(r[cc]??'').trim();if(!code||/^total/i.test(code)||nz(code)==='materialcode')return;
-   rows.push([ct>=0&&String(r[ct]).trim()?TY(r[ct]):fty,code,String(r[cn]).replace(/\s+/g,' ').trim(),cu>=0?String(r[cu]).trim():'',...lc.map(i=>i<0?0:num(r[i]))]);
+   rows.push([ct>=0&&String(r[ct]).trim()?TY(r[ct]):fty,code,String(r[cn]).replace(/\s+/g,' ').trim(),cu>=0?String(r[cu]).trim():'',...lc.map(i=>i<0?0:num(r[i])),cj<0?0:num(r[cj]),cs<0?0:num(r[cs])]);
    const p={};Object.keys(px).forEach(k=>{if(px[k]>=0&&String(r[px[k]]).trim()!=='')p[k]=k==='ph'||k==='loc'?String(r[px[k]]).trim():ed(r[px[k]])});if(Object.keys(p).length)P2[code]=p});
   if(!rows.length)throw new Error('কোনো মালের সারি পাওয়া যায়নি');
   const title=String(a.slice(0,h).flat().find(x=>/Date From/i.test(x))||'').replace(/\s+/g,' ').trim(),mm=title.match(/Date From\s*:\s*\d{1,2}\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/i),fm=nm.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s_.-]*(\d{4})/);
@@ -145,7 +158,7 @@ async function upload(files){const out=[];
 const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121CO51OXQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
 // ===== পরিচিতির তথ্য: নিচের লেখাগুলো বদলে নিন =====
-const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.3'};
+const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.4'};
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -206,6 +219,14 @@ function elist(){const{f,nod}=xrows(),ex=f.filter(x=>x.days<0).length,soon=f.fil
  document.getElementById('xs').innerHTML=`🔴 মেয়াদ শেষ: <b>${bn(ex)}</b> · 🟠 ৯০ দিনের মধ্যে: <b>${bn(soon)}</b> · তারিখ নেই: ${bn(nod)} (শুধু স্টক আছে এমন মাল)`;
  let last='';document.getElementById('list').innerHTML=f.slice(0,max).map(x=>{const g=x.days<0?'🔴 মেয়াদ শেষ':x.days<=30?'🟠 ৩০ দিনের মধ্যে শেষ হবে':x.days<=90?'🟡 ৯০ দিনের মধ্যে শেষ হবে':'🟢 মেয়াদ আছে',h=g!==last?`<h3 style="margin:14px 0 0">${g}</h3>`:'';last=g;
   return h+`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])} · ${esc(x.r[0])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div><small>Exp: ${fd(new Date(x.d).toISOString().slice(0,10))} · ${x.days<0?bn(-x.days)+' দিন আগে শেষ':x.days===0?'আজ শেষ':bn(x.days)+' দিন বাকি'}</small></div>`}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
+let st='Raw Material';
+const srv=r=>{const p=(P[cur]||{})[r[1]]||{},ph=p.ph!==undefined&&String(p.ph).trim()!==''?num(p.ph):null;return{sh:Math.max(+r[17]||0,ph!==null&&ph<r[15]?r[15]-ph:0),rj:+r[16]||0,ph}};
+function srview(){const cnt=t=>{let a=0,b=0;rowsOf(t).forEach(r=>{const v=srv(r);if(v.sh>0)a++;if(v.rj>0)b++});return[a,b]};
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⚠️ Short / Reject Qty <small>· ${ml(cur)}</small></h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${['Raw Material','Packing Material','Finished Goods'].map(t=>{const[a,b]=cnt(t);return `<button class="tile ${t===st?'sel':''}" data-st="${t}" style="padding:8px"><b style="font-size:13px">${t}</b><small>Short ${bn(a)}<br>Reject ${bn(b)}</small></button>`}).join('')}</div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;srlist()}
+function srlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),f=rowsOf(st).map(r=>({r,v:srv(r)})).filter(x=>(x.v.sh>0||x.v.rj>0)&&w.every(y=>(x.r[1]+' '+x.r[2]).toLowerCase().includes(y))).sort((a,b)=>a.r[2].trim().toLowerCase().localeCompare(b.r[2].trim().toLowerCase(),'en',{numeric:true}));
+ document.getElementById('xs').innerHTML=`${st}: Short <b>${bn(f.filter(x=>x.v.sh>0).length)}</b>টি আইটেম · Reject <b>${bn(f.filter(x=>x.v.rj>0).length)}</b>টি আইটেম`;
+ const body=f.slice(0,max).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div>`+(x.v.sh>0?`<div class="row"><small>Short (ঘাটতি)</small><b>${n(x.v.sh)} ${esc(x.r[3])}</b></div>`:'')+(x.v.rj>0?`<div class="row"><small>Reject</small><b>${n(x.v.rj)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ph!==null?`<small>Physical: ${n(x.v.ph)} · Closing: ${n(x.r[15])}</small>`:'')+'</div>').join('');
+ document.getElementById('list').innerHTML=(body||'<p><small>কোনো Short বা Reject নেই।</small></p>')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 let lic=null,KEYS=[];
 const fd2=ms=>ms?fd(new Date(ms).toLocaleDateString('en-CA')):'-';
 async function loadLic(){
