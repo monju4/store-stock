@@ -120,7 +120,7 @@ document.addEventListener('click',e=>{const b=e.target;
  else if(b.dataset.chat){location.hash='chat-'+b.dataset.chat}
  else if(b.closest('[data-cth]')){location.hash='chat-'+b.closest('[data-cth]').dataset.cth}
  else if(b.id==='rm1'||b.id==='rm2'){rmode=b.id==='rm1'?'grn':'item';open='';render()}
- else if(b.closest('[data-st]')){st=b.closest('[data-st]').dataset.st;max=50;srview()}
+ else if(b.closest('[data-st]')){const e=b.closest('[data-st]');st=e.dataset.st;sk=e.dataset.sk||'all';max=50;srview()}
  else if(b.id==='xdl')xdl();
  else if(b.id==='xcp')xcp(b);
  else if(b.dataset.kr){if(b.dataset.rv==='1'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='নিশ্চিত? আবার চাপুন';return}db.collection('keys').doc(b.dataset.kr).update({revoked:b.dataset.rv==='1'}).catch(x=>{err=x.message;render()})}
@@ -171,7 +171,7 @@ async function upload(files){const out=[];
 const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121CO51OXQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
 // ===== পরিচিতির তথ্য: নিচের লেখাগুলো বদলে নিন =====
-const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.6'};
+const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.7'};
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -235,12 +235,16 @@ function elist(){const{f,nod}=xrows(),ex=f.filter(x=>x.days<0).length,soon=f.fil
   return h+`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])} · ${esc(x.r[0])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div><small>Exp: ${fd(new Date(x.d).toISOString().slice(0,10))} · ${x.days<0?bn(-x.days)+' দিন আগে শেষ':x.days===0?'আজ শেষ':bn(x.days)+' দিন বাকি'}</small></div>`}).join('')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 let st='Raw Material';
 const srv=r=>{const p=(P[cur]||{})[r[1]]||{},ph=p.ph!==undefined&&String(p.ph).trim()!==''?num(p.ph):null;return{sh:Math.max(+r[17]||0,ph!==null&&ph<r[15]?r[15]-ph:0),rj:+r[16]||0,ex:Math.max(+r[18]||0,ph!==null&&ph>r[15]?ph-r[15]:0),ph}};
+let sk='all';
 function srview(){const cnt=t=>{let a=0,b=0,c=0;rowsOf(t).forEach(r=>{const v=srv(r);if(v.sh>0)a++;if(v.rj>0)b++;if(v.ex>0)c++});return[a,b,c]};
- document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⚠️ Short / Reject / Excess <small>· ${ml(cur)}</small></h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${['Raw Material','Packing Material','Finished Goods'].map(t=>{const[a,b,c]=cnt(t);return `<button class="tile ${t===st?'sel':''}" data-st="${t}" style="padding:8px"><b style="font-size:13px">${t}</b><small>Short ${bn(a)}<br>Reject ${bn(b)}<br>Excess ${bn(c)}</small></button>`}).join('')}</div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;srlist()}
-function srlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),f=rowsOf(st).map(r=>({r,v:srv(r)})).filter(x=>(x.v.sh>0||x.v.rj>0||x.v.ex>0)&&w.every(y=>(x.r[1]+' '+x.r[2]).toLowerCase().includes(y))).sort((a,b)=>a.r[2].trim().toLowerCase().localeCompare(b.r[2].trim().toLowerCase(),'en',{numeric:true}));
- document.getElementById('xs').innerHTML=`${st}: Short <b>${bn(f.filter(x=>x.v.sh>0).length)}</b> · Reject <b>${bn(f.filter(x=>x.v.rj>0).length)}</b> · Excess <b>${bn(f.filter(x=>x.v.ex>0).length)}</b> (আইটেম)`;
- const body=f.slice(0,max).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div>`+(x.v.sh>0?`<div class="row"><small>Short (ঘাটতি)</small><b>${n(x.v.sh)} ${esc(x.r[3])}</b></div>`:'')+(x.v.rj>0?`<div class="row"><small>Reject</small><b>${n(x.v.rj)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ex>0?`<div class="row"><small>Excess (বাড়তি)</small><b>${n(x.v.ex)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ph!==null?`<small>Physical: ${n(x.v.ph)} · Closing: ${n(x.r[15])}</small>`:'')+'</div>').join('');
- document.getElementById('list').innerHTML=(body||'<p><small>কোনো Short, Reject বা Excess নেই।</small></p>')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
+ const bt=(t,k,l)=>`<button data-st="${t}" data-sk="${k}" style="padding:8px 4px;margin:5px 0 0;font-size:14px;${t===st&&sk===k?'background:var(--a);color:#fff;border-color:var(--a)':''}">${l}</button>`;
+ document.getElementById('app').innerHTML=`<div class="top"><a class="back" href="#home">← হোম</a><h2>⚠️ Short / Reject / Excess <small>· ${ml(cur)}</small></h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr">${['Raw Material','Packing Material','Finished Goods'].map(t=>{const[a,b,c]=cnt(t);return `<div class="card" style="margin:0;padding:6px;${t===st?'border-color:var(--a);border-width:2px':''}">${bt(t,'all','<b>'+t+'</b>')}${bt(t,'sh','Short '+bn(a))}${bt(t,'rj','Reject '+bn(b))}${bt(t,'ex','Excess '+bn(c))}</div>`}).join('')}</div><input id="q" type="search" placeholder="কোড বা নাম লিখুন" value="${esc(q)}"><p><small id="xs"></small></p></div><div id="list"></div>`;srlist()}
+function srlist(){const w=q.toLowerCase().split(/\s+/).filter(Boolean),base=rowsOf(st).map(r=>({r,v:srv(r)})).filter(x=>(x.v.sh>0||x.v.rj>0||x.v.ex>0)&&w.every(y=>(x.r[1]+' '+x.r[2]).toLowerCase().includes(y))),
+ f=base.filter(x=>sk==='all'||(sk==='sh'&&x.v.sh>0)||(sk==='rj'&&x.v.rj>0)||(sk==='ex'&&x.v.ex>0)).sort((a,b)=>a.r[2].trim().toLowerCase().localeCompare(b.r[2].trim().toLowerCase(),'en',{numeric:true})),
+ sh=k=>sk==='all'||sk===k;
+ document.getElementById('xs').innerHTML=`${st} · ${({all:'Short, Reject ও Excess সব',sh:'শুধু Short',rj:'শুধু Reject',ex:'শুধু Excess'})[sk]}: <b>${bn(f.length)}</b>টি আইটেম`;
+ const body=f.slice(0,max).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.r[2])}</b><br><small>${esc(x.r[1])}${fb(x.r[1],'loc')?' · 📍'+esc(fb(x.r[1],'loc')):''}</small></span><b class="q">${n(x.r[15])} ${esc(x.r[3])}</b></div>`+(sh('sh')&&x.v.sh>0?`<div class="row"><small>Short (ঘাটতি)</small><b>${n(x.v.sh)} ${esc(x.r[3])}</b></div>`:'')+(sh('rj')&&x.v.rj>0?`<div class="row"><small>Reject</small><b>${n(x.v.rj)} ${esc(x.r[3])}</b></div>`:'')+(sh('ex')&&x.v.ex>0?`<div class="row"><small>Excess (বাড়তি)</small><b>${n(x.v.ex)} ${esc(x.r[3])}</b></div>`:'')+(x.v.ph!==null?`<small>Physical: ${n(x.v.ph)} · Closing: ${n(x.r[15])}</small>`:'')+'</div>').join('');
+ document.getElementById('list').innerHTML=(body||'<p><small>কিছু পাওয়া যায়নি।</small></p>')+(f.length>max?'<button id="more">আরও দেখুন</button>':'')}
 // ===== অনুমতি, চ্যাট, অনলাইন অবস্থা =====
 const FEATS=[['ph','Physical / Difference'],['sr','Short / Reject / Excess'],['exp','মেয়াদ রিপোর্ট'],['rcv','Receive Detail'],['chat','চ্যাট'],['call','ভয়েস কল'],['dl','রিপোর্ট ডাউনলোড']];
 const DEF={ph:false,sr:false,exp:true,rcv:true,chat:true,call:true,dl:true};
