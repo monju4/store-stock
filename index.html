@@ -73,13 +73,14 @@ function render(){
  if(!lic){A.innerHTML='<div class="card">⏳ যাচাই হচ্ছে…</div>';return}
  if(!lic.ok){licView();return}
  if(!ready){A.innerHTML='<div class="card">⏳ ডাটা লোড হচ্ছে… <small>'+esc(err)+'</small></div>';return}
+ syncAnn();adminSubs();
  const need={rcv:'rcv',exp:'exp',sr:'sr',chat:'chat'}[route];if(need&&!can(need)){A.innerHTML='<a class="back" href="#home">← হোম</a><div class="card">🔒 এই অংশ দেখার অনুমতি এখনো দেওয়া হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</div>';return}
  if((route==='chats'||route==='users'||route.startsWith('chat-'))&&!isAdmin()){location.hash='home';return}
  if(route==='home'){
   A.innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · স্টক রিপোর্ট · v${ABOUT.ver}</small><select id="mon">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select><small>${esc(M[cur]?.title||'')}</small></div>`
   +T.map((t,i)=>`<a class="tile" href="#t${i}"><span class="i">${t[1]}</span><span><b>${t[0]}</b><small>${t[2]} · ${bn(rowsOf(t[0]).length)}টি মাল</small></span></a>`).join('')
   +`${can('rcv')?'<a class="tile" href="#rcv"><span class="i">🚚</span><span><b>Receive Detail</b><small>GRN অনুযায়ী মাল রিসিভের বিস্তারিত</small></span></a>':''}${can('exp')?'<a class="tile" href="#exp"><span class="i">⏰</span><span><b>মেয়াদ রিপোর্ট</b><small>Exp Date অনুযায়ী মেয়াদ শেষ মাল</small></span></a>':''}${can('sr')?'<a class="tile" href="#sr"><span class="i">⚠️</span><span><b>Short / Reject / Excess</b><small>স্টক থেকে নিজে হিসাব হয়</small></span></a>':''}${can('chat')?`<a class="tile" href="#${isAdmin()?'chats':'chat'}"><span class="i">💬</span><span><b>${isAdmin()?'চ্যাট (সব ব্যবহারকারী)':'অ্যাডমিনের সাথে চ্যাট'}</b><small>${unreadAll()?'🔴 '+bn(unreadAll())+'টি নতুন মেসেজ':'মেসেজ পাঠান ও দেখুন'}</small></span></a>`:''}<a class="tile" href="#all"><span class="i">🔍</span><span><b>সব মালে সার্চ</b><small>কোড বা নাম দিয়ে খুঁজুন</small></span></a><a class="tile" href="#months"><span class="i">📅</span><span><b>১২ মাসের রিপোর্ট</b><small>মাস অনুযায়ী আলাদা দেখুন</small></span></a><a class="tile" href="#about"><span class="i">ℹ️</span><span><b>পরিচিতি</b><small>অ্যাপ সম্পর্কে ও ডেভেলপারের তথ্য</small></span></a>`
-  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><a class="tile" href="#users"><span class="i">👥</span><span><b>ব্যবহারকারী</b><small>🟢 ${bn(onl())}জন অনলাইন · কে কী দেখবে ঠিক করুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small>${window.Notification&&Notification.permission==='default'?'<button id="notif">🔔 নোটিফিকেশন চালু করুন</button>':''}<button id="out">লগআউট</button></div>`}
+  +(isAdmin()?`<a class="tile" href="#keys"><span class="i">🔑</span><span><b>অ্যাক্সেস কী</b><small>নতুন কী বানান, কে ব্যবহার করছে দেখুন</small></span></a><a class="tile" href="#manage"><span class="i">🗂️</span><span><b>আপলোড করা ডাটা</b><small>ভুল ফাইল মুছুন</small></span></a><a class="tile" href="#users"><span class="i">👥</span><span><b>ব্যবহারকারী</b><small>কে অনলাইন আছে ও কে কী দেখবে ঠিক করুন</small></span></a><div class="card"><b>নতুন Excel রিপোর্ট আপলোড</b><br><small>Raw, Packing বা Finished Goods — আলাদা বা একসাথে যতগুলো খুশি। রিপোর্টের তারিখ দেখে সঠিক মাস নিজে আপডেট হবে।</small><input id="file" type="file" multiple accept=".xls,.xlsx"><div id="msg">${esc(msg)}</div></div>`:'')+`<div class="card"><small>${esc(user.email)}${isAdmin()?' · অ্যাডমিন (আপলোড করতে পারবেন)':' · মেয়াদ: '+fd2(lic.exp)+(lic.exp-Date.now()<7*864e5?' ⚠️ শিগগিরই শেষ হবে':'')}</small>${window.Notification&&Notification.permission==='default'?'<button id="notif">🔔 নোটিফিকেশন চালু করুন</button>':''}<button id="out">লগআউট</button></div>`}
  else if(route==='about'){aview()}else if(route==='exp'){eview()}else if(route==='sr'){srview()}else if(route==='chat'){cview(user.uid)}else if(route==='chats'){clist()}else if(route.startsWith('chat-')){cview(route.slice(5))}else if(route==='users'){uview()}else if(route==='manage'&&isAdmin()){mview()}else if(route==='keys'&&isAdmin()){kview()}else if(route==='rcv'){rview()}else if(route==='months'){
   A.innerHTML=`<a class="back" href="#home">← হোম</a><div class="row"><button data-y="-1" style="width:20%">◀</button><h2 style="align-self:center">${bn(yr)}</h2><button data-y="1" style="width:20%">▶</button></div><p></p><div class="grid">`
   +MN.map((x,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),d=M[m];return `<button class="tile ${d?'':'dim'} ${m===cur?'sel':''}" ${d?`data-m="${m}"`:'disabled'}><b>${x}</b><small>${d?bn(d.rows.length)+'টি মাল':'রিপোর্ট নেই'}</small></button>`}).join('')+'</div>'}
@@ -171,7 +172,7 @@ async function upload(files){const out=[];
 const FBC={apiKey:"AIzaSyDq46vvcNCVkNmj121CO51OXQhNYbOBsgI",authDomain:"store-stock-ah.firebaseapp.com",projectId:"store-stock-ah",storageBucket:"store-stock-ah.firebasestorage.app",messagingSenderId:"384208319412",appId:"1:384208319412:web:da5d63fcfc1b110843b8e1"};
 const ADMIN='canyoukissmeu@gmail.com';
 // ===== পরিচিতির তথ্য: নিচের লেখাগুলো বদলে নিন =====
-const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.7'};
+const ABOUT={name:'MD MONJURUL RAHAMAN',title:'',phone:'+8801704123856',web:'https://moraem.com',note:'এই অ্যাপটি স্টোরের স্টক ও মাল রিসিভের তথ্য সহজে দেখার জন্য তৈরি।',ver:'1.8'};
 firebase.initializeApp(FBC);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -183,18 +184,19 @@ function assemble(){const nm={},nr={};
   for(const v of Object.keys(g).sort((a,b)=>b-a)){const ds=g[v].sort((a,b)=>a.i-b.i);if(ds.length!==ds[0].n)continue;
    try{const o=JSON.parse(ds.map(d=>d.part).join(''));if(key.startsWith('stock:'))nm[key.slice(6)]=o;else if(key.startsWith('rcv:'))nr[key.slice(4)]=o}catch(e){continue}break}}
  M=nm;RM=nr;fixCur()}
-function startSync(){unsub.forEach(f=>f());unsub=[];ready=false;
+function startSync(){unsub.forEach(f=>f());unsub=[];ready=false;stopAnn();stopAD();
  unsub.push(db.collection('kv').onSnapshot(s=>{kvDocs={};s.forEach(d=>{const x=d.data();(kvDocs[x.key]=kvDocs[x.key]||[]).push({id:d.id,...x})});assemble();ready=true;render()},e=>{err=e.message;if(e.code==='permission-denied')recheck();else render()}));
- unsub.push(db.collection('ann').onSnapshot(s=>{P={};s.forEach(d=>{const x=d.data();(P[x.m]=P[x.m]||{})[x.code]=x});if(ready&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},e=>{err=e.message}));
- if(isAdmin())unsub.push(db.collection('keys').onSnapshot(s=>{KEYS=[];s.forEach(d=>KEYS.push({id:d.id,...d.data()}));KEYS.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(route==='keys'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},e=>{err=e.message}));
  startExtra()}
 async function cloudSave(key,obj){const t=JSON.stringify(obj),CH=250000,k=Math.ceil(t.length/CH)||1,v=Date.now(),b=db.batch();
  for(let i=0;i<k;i++)b.set(db.collection('kv').doc(key.replace(':','~')+'~'+v+'~'+i),{key,v,i,n:k,part:t.slice(i*CH,(i+1)*CH)});
  await b.commit();
  const old=(kvDocs[key]||[]).filter(d=>d.v<v);if(old.length){const b2=db.batch();old.forEach(d=>b2.delete(db.collection('kv').doc(d.id)));await b2.commit().catch(()=>{})}}
 const at={};
-function annSave(m,c,k,v){(P[m]=P[m]||{})[c]={...(P[m][c]||{}),[k]:v};const id=m+'~'+c.replace(/\//g,'_');clearTimeout(at[id+k]);
- at[id+k]=setTimeout(()=>db.collection('ann').doc(id).set({m,code:c,[k]:v},{merge:true}).catch(e=>{err='সেভ হয়নি: '+e.message}),500)}
+const pend={};
+function fl(key){const p=pend[key];if(!p)return;delete pend[key];db.collection('ann').doc(p.id).set({m:p.m,code:p.c,[p.k]:p.v},{merge:true}).catch(e=>{err='সেভ হয়নি: '+e.message})}
+function annSave(m,c,k,v){(P[m]=P[m]||{})[c]={...(P[m][c]||{}),[k]:v};const id=m+'~'+c.replace(/\//g,'_'),key=id+'|'+k;pend[key]={id,m,c,k,v};clearTimeout(at[key]);at[key]=setTimeout(()=>fl(key),2000)}
+function flushAnn(){Object.keys(pend).forEach(k=>{clearTimeout(at[k]);fl(k)})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAnn()});
 async function annBatch(m,P2){const cs=Object.keys(P2);P[m]=P[m]||{};cs.forEach(c=>P[m][c]={...P[m][c],...P2[c]});
  for(let i=0;i<cs.length;i+=400){const b=db.batch();cs.slice(i,i+400).forEach(c=>b.set(db.collection('ann').doc(m+'~'+c.replace(/\//g,'_')),{m,code:c,...P2[c]},{merge:true}));await b.commit()}}
 function loginView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>📦 স্টোর স্টক</h1><small>Animal Health · লগইন করুন</small></div><div class="card"><input id="em" type="email" placeholder="ইমেইল" autocomplete="username" value="${esc(lastEm)}"><input id="pw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><button id="login" style="background:var(--a);color:#fff">লগইন</button><button id="reg">নতুন অ্যাকাউন্ট খুলুন</button><button id="forgot" style="border:none;background:none;color:var(--a)">পাসওয়ার্ড ভুলে গেছেন?</button><small>${esc(err)}</small></div>`}
@@ -254,25 +256,35 @@ const cms=m=>m.at&&m.at.toMillis?m.at.toMillis():Date.now();
 const quiet=()=>!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');
 const seen=t=>{try{return +localStorage.getItem('cs:'+t)||0}catch(e){return 0}};
 const tm=ms=>new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const isOn=p=>!!(p&&p.online&&p.ts&&p.ts.toMillis&&Date.now()-p.ts.toMillis()<150000);
+const isOn=p=>!!(p&&p.online&&p.ts&&p.ts.toMillis&&Date.now()-p.ts.toMillis()<420000);
 const onl=()=>Object.values(PRES).filter(isOn).length;
 function unreadAll(){const o=isAdmin()?'user':'admin';return CHAT.filter(m=>m.from===o&&cms(m)>seen(m.thread)).length}
 document.addEventListener('input',e=>{if(e.target.id==='em')lastEm=e.target.value});
-function beat(on){if(!user)return;db.collection('presence').doc(user.uid).set({email:user.email,ts:firebase.firestore.FieldValue.serverTimestamp(),online:on!==false},{merge:true}).catch(()=>{})}
-function startHB(){stopHB();if(isAdmin())return;beat();hb=setInterval(()=>{if(document.visibilityState==='visible')beat()},90000)}
+let lastBeat=0;function beat(on){if(!user)return;if(on!==false){if(Date.now()-lastBeat<60000)return;lastBeat=Date.now()}db.collection('presence').doc(user.uid).set({email:user.email,ts:firebase.firestore.FieldValue.serverTimestamp(),online:on!==false},{merge:true}).catch(()=>{})}
+function startHB(){stopHB();if(isAdmin())return;beat();hb=setInterval(()=>{if(document.visibilityState==='visible')beat()},300000)}
 function stopHB(){if(hb){clearInterval(hb);hb=null}}
 document.addEventListener('visibilitychange',()=>{if(user&&lic&&lic.ok&&!isAdmin()&&document.visibilityState==='visible')beat()});
 async function doOut(){try{if(user&&!isAdmin())await Promise.race([db.collection('presence').doc(user.uid).set({online:false,ts:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),new Promise(r=>setTimeout(r,1500))])}catch(e){}auth.signOut()}
+let annUnsub=null,annKey='',AD={};
+function stopAnn(){if(annUnsub){annUnsub();annUnsub=null}annKey=''}
+function stopAD(){Object.values(AD).forEach(f=>f());AD={}}
+function syncAnn(){if(!user||!ready)return;const ms=months().filter(m=>m<=cur).slice(-4),key=ms.join(',');if(key===annKey)return;stopAnn();annKey=key;
+ if(!ms.length){P={};return}
+ annUnsub=db.collection('ann').where('m','in',ms).onSnapshot(s=>{P={};s.forEach(d=>{const x=d.data();(P[x.m]=P[x.m]||{})[x.code]=x});if(quiet())render()},e=>{err=e.message})}
+const ADQ={
+ keys:()=>db.collection('keys').onSnapshot(s=>{KEYS=[];s.forEach(d=>KEYS.push({id:d.id,...d.data()}));KEYS.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if((route==='keys'||route==='users')&&quiet())render()},e=>{err=e.message}),
+ pres:()=>db.collection('presence').onSnapshot(s=>{PRES={};s.forEach(d=>PRES[d.id]=d.data());if((route==='users'||route==='chats')&&quiet())render()},()=>{}),
+ perms:()=>db.collection('perms').onSnapshot(s=>{PERMS={};s.forEach(d=>PERMS[d.id]=d.data());if(route==='users'&&quiet())render()},()=>{})};
+function adminSubs(){if(!isAdmin()||!ready)return;const need=route==='keys'?['keys']:route==='users'?['keys','pres','perms']:route==='chats'?['pres']:[];
+ Object.keys(ADQ).forEach(k=>{if(need.includes(k)&&!AD[k])AD[k]=ADQ[k]();else if(!need.includes(k)&&AD[k]){AD[k]();delete AD[k]}})}
 function startExtra(){
  unsub.push(db.collection('perms').doc(user.uid).onSnapshot(d=>{PM=d.exists?d.data():{};if(quiet())render()},()=>{}));
- const cq=isAdmin()?db.collection('chat').orderBy('at','desc').limit(500):db.collection('chat').where('thread','==',user.uid);
+ const cq=isAdmin()?db.collection('chat').orderBy('at','desc').limit(100):db.collection('chat').where('thread','==',user.uid);
  unsub.push(cq.onSnapshot(s=>{const first=!CHATREADY;CHATREADY=true;
   if(!first)s.docChanges().forEach(c=>{if(c.type!=='added'||c.doc.metadata.hasPendingWrites)return;const m=c.doc.data(),mine=isAdmin()?m.from==='admin':m.from==='user';if(mine)return;const viewing=(route==='chat'&&!isAdmin())||route==='chat-'+m.thread;if(!viewing||document.hidden)notify(m.from==='admin'?'অ্যাডমিন':m.email,String(m.text).slice(0,80))});
   CHAT=[];s.forEach(d=>CHAT.push({id:d.id,...d.data()}));CHAT.sort((a,b)=>cms(a)-cms(b));if(route==='chat'||route.startsWith('chat-'))updMsgs();else if(quiet())render()},()=>{}));
  if(isAdmin()){
-  unsub.push(db.collection('presence').onSnapshot(s=>{PRES={};s.forEach(d=>PRES[d.id]=d.data());if((route==='users'||route==='chats'||route==='home')&&quiet())render()},()=>{}));
-  unsub.push(db.collection('perms').onSnapshot(s=>{PERMS={};s.forEach(d=>PERMS[d.id]=d.data());if(route==='users'&&quiet())render()},()=>{}));
-  const iv=setInterval(()=>{if((route==='users'||route==='chats'||route==='home')&&quiet())render()},60000);unsub.push(()=>clearInterval(iv))}
+  const iv=setInterval(()=>{if((route==='users'||route==='chats')&&quiet())render()},60000);unsub.push(()=>clearInterval(iv))}
  startCallListener();startHB()}
 function uview(){const now=Date.now(),U={};
  KEYS.filter(k=>k.usedBy).forEach(k=>U[k.usedBy]={uid:k.usedBy,email:k.usedEmail,k});
@@ -364,7 +376,7 @@ async function loadLic(){
    if(k.exists&&k.data().revoked){rev=true;try{localStorage.removeItem('licexp:'+user.uid)}catch(e){}}else if(k.exists&&k.data().usedBy===user.uid&&k.data().usedAt){exp=k.data().usedAt.toMillis()+k.data().days*864e5;try{localStorage.setItem('licexp:'+user.uid,exp)}catch(e){}}}
  }catch(e){if(e.code==='unavailable'||e.code==='failed-precondition'){exp=+localStorage.getItem('licexp:'+user.uid)||0}else why=e.message}
  lic={ok:!rev&&exp>Date.now(),exp,why,rev}}
-async function recheck(){await loadLic();if(!lic.ok){unsub.forEach(f=>f());unsub=[];ready=false}render()}
+async function recheck(){await loadLic();if(!lic.ok){unsub.forEach(f=>f());unsub=[];ready=false;stopAnn();stopAD()}render()}
 function licView(){document.getElementById('app').innerHTML=`<div class="hero"><h1>🔑 অ্যাক্সেস কী</h1><small>${lic.rev?'আপনার অ্যাক্সেস অ্যাডমিন বন্ধ করে দিয়েছেন। অ্যাডমিনের সাথে যোগাযোগ করুন।':lic.exp?'আপনার কী-র মেয়াদ শেষ হয়েছে ('+fd2(lic.exp)+')। নতুন কী দিন।':'অ্যাপ চালাতে অ্যাক্সেস কী দরকার। অ্যাডমিনের কাছ থেকে কী নিন।'}</small></div><div class="card"><input id="key" placeholder="AH-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="act" style="background:var(--a);color:#fff">চালু করুন</button><small>${esc(err||lic.why)}</small></div><div class="card"><small>${esc(user.email)}</small><button id="out">লগআউট</button></div>`}
 async function doAct(){const key=document.getElementById('key').value.trim().toUpperCase();err='';
  try{if(!key)throw new Error('কী লিখুন');
@@ -380,6 +392,6 @@ function doRegister(){const e=document.getElementById('em').value.trim(),p=docum
 async function genKey(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>A[x%32]).join(''),id='AH-'+c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8,12);
  await db.collection('keys').doc(id).set({days:60,usedBy:null,usedAt:null,usedEmail:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
 function kview(){const now=Date.now();document.getElementById('app').innerHTML=`<a class="back" href="#home">← হোম</a><h2>🔑 অ্যাক্সেস কী</h2><button id="gen" style="background:var(--a);color:#fff">➕ নতুন কী বানান (৬০ দিন)</button><p><small>প্রতিটি কী একজনের একটি অ্যাকাউন্টে একবারই চলে। চালু করার দিন থেকে ৬০ দিন। কী মুছলে ওই ব্যবহারকারীর অ্যাক্সেস সঙ্গে সঙ্গে বন্ধ। ${esc(err)}</small></p>`+KEYS.map(k=>{const ex=k.usedAt?k.usedAt.toMillis()+k.days*864e5:0;return `<div class="card"><div class="row"><b>${esc(k.id)}</b><button data-kd="${esc(k.id)}" style="width:auto">✕</button></div><small>${k.usedBy?'👤 '+esc(k.usedEmail||'')+' · '+(k.revoked?'🚫 বন্ধ':ex<now?'মেয়াদ শেষ ('+fd2(ex)+')':'চালু · মেয়াদ '+fd2(ex)):'অব্যবহৃত'}</small>${k.usedBy?`<button data-kr="${esc(k.id)}" data-rv="${k.revoked?0:1}" style="margin-top:8px">${k.revoked?'✅ আবার চালু করুন':'🚫 অ্যাক্সেস বন্ধ করুন'}</button>`:''}</div>`}).join('')}
-auth.onAuthStateChanged(async u=>{user=u;err='';lic=null;if(u){render();await loadLic();if(lic.ok)startSync()}else{unsub.forEach(f=>f());unsub=[];M={};P={};RM={};KEYS=[];ready=false;stopHB();PM={};CHAT=[];CHATREADY=false;endCall(false);hideIncoming()}render()});
+auth.onAuthStateChanged(async u=>{user=u;err='';lic=null;if(u){render();await loadLic();if(lic.ok)startSync()}else{unsub.forEach(f=>f());unsub=[];M={};P={};RM={};KEYS=[];ready=false;stopAnn();stopAD();stopHB();PM={};CHAT=[];CHATREADY=false;endCall(false);hideIncoming()}render()});
 route=location.hash.slice(1)||'home';render();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
